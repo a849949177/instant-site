@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 3001
 const DIST_DIR = path.join(__dirname, 'dist')
 const SITES_DIR = path.join(__dirname, 'sites')
 const ADMIN_USER = 'admin'
-const ADMIN_PASS = 'xmsj6688'
+const ADMIN_PASS = 'admin'
 const SESSIONS = new Map()
 
 if (!fs.existsSync(SITES_DIR)) fs.mkdirSync(SITES_DIR, { recursive: true })
