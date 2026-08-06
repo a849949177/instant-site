@@ -82,7 +82,7 @@ npm run dev
 
 ```
 账号：admin
-密码：xmsj6688
+密码：admin
 ```
 
 修改默认账号密码：编辑 [server.cjs](server.cjs) 顶部的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`。
