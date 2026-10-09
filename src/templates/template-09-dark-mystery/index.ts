@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const posters = c.dramaPosters.slice(0, 6)
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -81,7 +82,7 @@ footer .l{width:30px;height:1px;background:#7f1d1d;margin:0 auto 16px}
 <div class="wrap">
   <nav class="nav"><div class="nav-inner">
     <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-    <a href="${appDownloadUrl}" class="btn btn-red">ENTER</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-red">ENTER</a>` : ''}
   </div></nav>
 
   <section class="hero">
@@ -90,7 +91,7 @@ footer .l{width:30px;height:1px;background:#7f1d1d;margin:0 auto 16px}
     <h1><em>${siteName}</em></h1>
     <div class="tagline">${c.tagline}</div>
     <p>Some doors were never meant to be opened. Some stories were never meant to be told. Dare to uncover the truth beneath every whisper.</p>
-    <a href="${appDownloadUrl}" class="btn btn-red">Unlock the Truth →</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-red">Unlock the Truth →</a>` : ''}
   </section>
 
   <section class="section">
@@ -129,7 +130,7 @@ footer .l{width:30px;height:1px;background:#7f1d1d;margin:0 auto 16px}
   <section class="ctabox">
     <h2>ENTER IF YOU DARE.</h2>
     <p>The truth waits for no one. Download ${siteName} tonight.</p>
-    <a href="${appDownloadUrl}" class="btn btn-red">Begin the Mystery</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-red">Begin the Mystery</a>` : ''}
   </section>
 
   <footer><div class="l"></div>© ${new Date().getFullYear()} ${siteName}. THE TRUTH IS OUT THERE.</footer>

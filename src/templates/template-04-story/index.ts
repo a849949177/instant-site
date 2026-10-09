@@ -4,6 +4,7 @@ function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const [img1, img2, img3] = c.dramaScreenshots
   const [p1, p2] = c.dramaPosters
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,13 +58,13 @@ footer{padding:40px 0;text-align:center;color:#a8a29e;font-size:13px;border-top:
 <div class="wrap">
   <nav class="nav">
     <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-    <a href="${appDownloadUrl}" class="btn btn-primary">Get App</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Get App</a>` : ''}
   </nav>
   <section class="hero">
     <div class="kicker">A New Way to Experience Stories</div>
     <h1>Every Minute,<br/>A Story Unfolds.</h1>
     <p>${c.tagline}. A curated world of bite-sized drama, crafted for the way you live today.</p>
-    <a href="${appDownloadUrl}" class="btn btn-primary">Begin Your Journey →</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Begin Your Journey →</a>` : ''}
   </section>
 
   <section class="chapter">
@@ -119,7 +120,7 @@ footer{padding:40px 0;text-align:center;color:#a8a29e;font-size:13px;border-top:
   <section class="final">
     <h2>Start Watching Today.</h2>
     <p>Free to download. Free to enjoy. Your first episode is one tap away.</p>
-    <a href="${appDownloadUrl}" class="btn btn-primary">Download ${siteName}</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Download ${siteName}</a>` : ''}
   </section>
 
   <footer>© ${new Date().getFullYear()} ${siteName}. All rights reserved.</footer>

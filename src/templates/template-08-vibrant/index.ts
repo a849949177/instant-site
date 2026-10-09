@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const posters = c.dramaPosters.slice(0, 6)
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,7 +85,7 @@ footer{padding:36px 0;text-align:center;color:#9ca3af;font-size:13px}
 <div class="wrap">
   <nav class="nav"><div class="nav-inner">
     <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-    <a href="${appDownloadUrl}" class="btn btn-primary">⬇ Install</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">⬇ Install</a>` : ''}
   </div></nav>
 
   <section class="hero">
@@ -96,7 +97,7 @@ footer{padding:36px 0;text-align:center;color:#9ca3af;font-size:13px}
     <h1>Short Dramas,<br/><span class="grad">Big Emotions.</span></h1>
     <p>${c.tagline}. ${c.description}</p>
     <div class="hero-btns">
-      <a href="${appDownloadUrl}" class="btn btn-primary">🎉 Get it Free</a>
+      ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">🎉 Get it Free</a>` : ''}
       <a href="#trending" class="btn btn-white">Browse Dramas →</a>
     </div>
     <div class="stats">
@@ -139,7 +140,7 @@ footer{padding:36px 0;text-align:center;color:#9ca3af;font-size:13px}
   <section class="ctabox">
     <h2>Ready to Start Binging? 🎉</h2>
     <p>Download ${siteName} now — free forever, drama always.</p>
-    <a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download ${siteName}</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download ${siteName}</a>` : ''}
   </section>
 
   <footer>© ${new Date().getFullYear()} ${siteName}. Made with 💖 for drama lovers.</footer>

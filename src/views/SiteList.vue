@@ -57,7 +57,12 @@
             />
             <div class="flex-1 min-w-0">
               <div class="text-white font-bold text-lg truncate drop-shadow">{{ site.siteName }}</div>
-              <div class="text-white/80 text-xs truncate">/{{ site.slug }}</div>
+              <div class="text-white/80 text-xs truncate">
+                <span v-if="site.customDomain" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-green-500/80 text-white font-medium mr-1">
+                  🌐 {{ site.customDomain }}
+                </span>
+                <span v-else>/{{ site.slug }}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -67,7 +72,7 @@
             更新于 {{ formatDate(site.updatedAt) }}
           </div>
 
-          <div class="grid grid-cols-2 gap-2 action-grid">
+          <div class="grid grid-cols-4 gap-2 action-grid">
             <el-button size="small" class="w-full flex-1 justify-center" @click="previewSite(site)">
               <el-icon class="mr-1"><View /></el-icon>
               访问
@@ -83,6 +88,14 @@
             <el-button size="small" class="w-full flex-1 justify-center" @click="changeTemplate(site)">
               <el-icon class="mr-1"><Brush /></el-icon>
               换模板
+            </el-button>
+            <el-button size="small" class="w-full flex-1 justify-center" type="primary" plain @click="copyDeleteAccountUrl(site)">
+              <el-icon class="mr-1"><CopyDocument /></el-icon>
+              注销链接
+            </el-button>
+            <el-button size="small" class="w-full flex-1 justify-center" type="success" plain @click="copyAdsTxtUrl(site)">
+              <el-icon class="mr-1"><CopyDocument /></el-icon>
+              ads.txt
             </el-button>
             <el-button size="small" class="w-full flex-1 justify-center" type="success" plain @click="exportZip(site)">
               <el-icon class="mr-1"><Download /></el-icon>
@@ -103,7 +116,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Loading, Menu, Plus, View, Link, Edit, Brush, Download, Delete } from '@element-plus/icons-vue'
+import { Loading, Menu, Plus, View, Link, Edit, Brush, Download, Delete, CopyDocument } from '@element-plus/icons-vue'
 import type { Site } from '@/types'
 import { getAllSites, deleteSite } from '@/stores/siteStore'
 import { TEMPLATES, getTemplate, renderTemplate } from '@/templates'
@@ -162,6 +175,52 @@ async function exportZip(site: Site) {
     console.error(e)
     ElMessage.error('导出失败，请重试')
   }
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.left = '-9999px'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch (e) {
+    console.warn('clipboard copy failed', e)
+    return false
+  }
+}
+
+async function copyDeleteAccountUrl(site: Site) {
+  const url = site.customDomain
+    ? `https://${site.customDomain}/delete-account`
+    : window.location.origin + router.resolve(`/s/${site.slug}/delete-account`).href
+  const ok = await copyToClipboard(url)
+  ElMessage[ok ? 'success' : 'error'](ok ? '注销账户链接已复制' : '复制失败，请手动复制')
+}
+
+async function copyAdsTxtUrl(site: Site) {
+  if (!site.adsTxtContent || !site.adsTxtContent.trim()) {
+    ElMessage.warning('该站点尚未上传 app-ads.txt')
+    return
+  }
+  if (site.customDomain) {
+    const url = `https://${site.customDomain}/app-ads.txt`
+    const ok = await copyToClipboard(url)
+    ElMessage[ok ? 'success' : 'error'](ok ? `app-ads.txt 根路径链接已复制（${site.customDomain}）` : '复制失败，请手动复制')
+    return
+  }
+  const path = `/static/${site.slug}/app-ads.txt`
+  const url = window.location.origin + path
+  const ok = await copyToClipboard(url)
+  ElMessage[ok ? 'success' : 'error'](ok ? 'app-ads.txt 链接已复制（提示：建议绑定自定义域名后可访问根路径 /app-ads.txt）' : '复制失败，请手动复制')
 }
 
 async function removeSite(site: Site) {

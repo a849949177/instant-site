@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const [p1, p2, p3, p4, p5, p6] = c.dramaPosters
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,7 +89,7 @@ footer{padding:36px 0;text-align:center;color:#a1a1aa;font-size:13px;position:re
   <div class="logo"><img src="${appIcon}" alt="logo"><span>${siteName}</span></div>
   <div style="display:flex;align-items:center;gap:10px">
     <a href="#shows" class="btn btn-white">Browse</a>
-    <a href="${appDownloadUrl}" class="btn btn-grad">⬇ Get App</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-grad">⬇ Get App</a>` : ''}
   </div>
 </div></nav>
 
@@ -97,7 +98,7 @@ footer{padding:36px 0;text-align:center;color:#a1a1aa;font-size:13px;position:re
   <h1>Endless Stories,<br/>Colored with Joy.</h1>
   <p class="lead">${c.description}</p>
   <div class="hero-cta">
-    <a href="${appDownloadUrl}" class="btn btn-grad">⬇ Download — It's Free</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-grad">⬇ Download — It's Free</a>` : ''}
     <a href="#features" class="btn btn-white">See Why →</a>
   </div>
   <div class="stats-row">
@@ -136,7 +137,7 @@ footer{padding:36px 0;text-align:center;color:#a1a1aa;font-size:13px;position:re
   <div class="ctabox">
     <h2>Ready to Dive In? 💖</h2>
     <p>Join 12M+ viewers watching their favorite short dramas on ${siteName}.</p>
-    <a href="${appDownloadUrl}" class="btn btn-grad">🎬 Install ${siteName} — Free</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-grad">🎬 Install ${siteName} — Free</a>` : ''}
   </div>
 </div></section>
 

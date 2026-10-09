@@ -14,6 +14,10 @@ export interface Site {
   appDownloadUrl: string
   appIcon: string
   templateId: string
+  privacyUrl?: string
+  supportEmail?: string
+  adsTxtContent?: string
+  customDomain?: string
   generatedContent: GeneratedContent
   createdAt: number
   updatedAt: number

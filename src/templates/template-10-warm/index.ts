@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const posters = c.dramaPosters.slice(0, 4)
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,7 +89,7 @@ footer .d{width:30px;height:2px;background:var(--warm-3);margin:0 auto 14px;bord
 <div class="wrap">
   <nav class="nav"><div class="nav-inner">
     <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-    <a href="${appDownloadUrl}" class="btn btn-warm">⬇ Install</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-warm">⬇ Install</a>` : ''}
   </div></nav>
 
   <section class="hero">
@@ -102,7 +103,7 @@ footer .d{width:30px;height:2px;background:var(--warm-3);margin:0 auto 14px;bord
       <span class="tag">😭 Heartfelt</span>
     </div>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-      <a href="${appDownloadUrl}" class="btn btn-warm">💛 Download Free</a>
+      ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-warm">💛 Download Free</a>` : ''}
       <a href="#features" class="btn btn-white">Learn More</a>
     </div>
   </section>
@@ -155,7 +156,7 @@ footer .d{width:30px;height:2px;background:var(--warm-3);margin:0 auto 14px;bord
   <section class="ctabox">
     <h2>Bring Your Family Closer 🏡</h2>
     <p>Start your cozy drama nights with ${siteName} — free, always.</p>
-    <a href="${appDownloadUrl}" class="btn btn-warm">💛 Download Now</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-warm">💛 Download Now</a>` : ''}
   </section>
 
   <footer><div class="d"></div>© ${new Date().getFullYear()} ${siteName}. Made with 💛 for families everywhere.</footer>

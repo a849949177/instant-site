@@ -4,6 +4,7 @@ function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const posters = c.dramaPosters
   const names = ['The Billionaire CEO', 'Reincarnated Queen', 'Fatal Attraction', 'Lost Identity', 'Phoenix Rising', 'Hidden Truth']
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,7 +65,7 @@ footer{padding:40px 0 100px;text-align:center;color:#999;font-size:13px}
 <div class="topbar">🔥 Limited Time: All Premium Dramas FREE This Week!</div>
 <nav class="nav"><div class="wrap nav-inner">
   <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-  <a href="${appDownloadUrl}" class="btn btn-primary">⬇ Install App</a>
+  ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">⬇ Install App</a>` : ''}
 </div></nav>
 <div class="wrap">
   <section class="hero">
@@ -72,7 +73,7 @@ footer{padding:40px 0 100px;text-align:center;color:#999;font-size:13px}
     <h1>Watch 10,000+ Hit Short Dramas</h1>
     <p>${c.tagline}. ${c.description}</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <a href="${appDownloadUrl}" class="btn btn-primary">Download App (FREE)</a>
+      ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Download App (FREE)</a>` : ''}
       <a href="#trending" class="btn btn-outline">Browse Dramas →</a>
     </div>
   </section>
@@ -97,10 +98,10 @@ footer{padding:40px 0 100px;text-align:center;color:#999;font-size:13px}
   </section>
   <footer>© ${new Date().getFullYear()} ${siteName}. All rights reserved.</footer>
 </div>
-<div class="download-bar"><div class="dl-inner">
+${hasDl ? `<div class="download-bar"><div class="dl-inner">
   <div class="dl-info"><img src="${appIcon}" alt=""><div><h4>Get ${siteName} App</h4><p>Watch all dramas offline, free forever</p></div></div>
   <a href="${appDownloadUrl}" class="btn btn-primary">Download</a>
-</div></div>
+</div></div>` : ''}
 </body>
 </html>`
 }

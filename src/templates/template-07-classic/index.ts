@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const posters = c.dramaPosters.slice(0, 4)
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,7 +79,7 @@ footer .divider{width:40px;height:1px;background:var(--gold);margin:0 auto 16px}
 <body>
 <nav class="nav"><div class="wrap nav-inner">
   <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-  <a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download</a>
+  ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download</a>` : ''}
 </div></nav>
 <div class="wrap">
   <section class="hero">
@@ -87,7 +88,7 @@ footer .divider{width:40px;height:1px;background:var(--gold);margin:0 auto 16px}
     <div class="eng">An Elegant Collection of Timeless Stories</div>
     <p>${c.tagline}. A refined sanctuary for connoisseurs of classic romance and period dramas.</p>
     <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-      <a href="${appDownloadUrl}" class="btn btn-primary">Begin Your Journey</a>
+      ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Begin Your Journey</a>` : ''}
       <a href="#features" class="btn btn-line">Discover More</a>
     </div>
   </section>
@@ -128,7 +129,7 @@ footer .divider{width:40px;height:1px;background:var(--gold);margin:0 auto 16px}
   <section class="ctabox">
     <h2>JOIN OUR WORLD</h2>
     <p>Download ${siteName} and embrace the beauty of timeless storytelling</p>
-    <a href="${appDownloadUrl}" class="btn btn-primary">Download Now</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Download Now</a>` : ''}
   </section>
 <div class="wrap">
   <footer><div class="divider"></div>© ${new Date().getFullYear()} ${siteName}. ALL RIGHTS RESERVED.</footer>

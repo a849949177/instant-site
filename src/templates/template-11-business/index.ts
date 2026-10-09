@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const [p1, p2, p3, p4] = c.dramaPosters
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -86,7 +87,7 @@ footer{padding:36px 0;text-align:center;color:#94a3b8;font-size:13px;border-top:
   <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
   <div style="display:flex;align-items:center;gap:10px">
     <a href="#features" class="btn btn-ghost">Features</a>
-    <a href="${appDownloadUrl}" class="btn btn-primary">Get App</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Get App</a>` : ''}
   </div>
 </div></nav>
 
@@ -97,7 +98,7 @@ footer{padding:36px 0;text-align:center;color:#94a3b8;font-size:13px;border-top:
       <h1>The Professional Way to <span class="accent">Bite-Size Stories.</span></h1>
       <p class="lead">${c.description}</p>
       <div class="hero-btns">
-        <a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download App — It's Free</a>
+        ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download App — It's Free</a>` : ''}
         <a href="#features" class="btn btn-ghost">See Features</a>
       </div>
       <div class="trust">
@@ -138,7 +139,7 @@ footer{padding:36px 0;text-align:center;color:#94a3b8;font-size:13px;border-top:
   <div class="ctabox">
     <h2>Ready to Start Your First Binge?</h2>
     <p>Download ${siteName} now and get unlimited access to every show. Free forever.</p>
-    <a href="${appDownloadUrl}" class="btn btn-primary">⬇ Get ${siteName} — Free</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">⬇ Get ${siteName} — Free</a>` : ''}
   </div>
 </div></section>
 

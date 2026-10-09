@@ -4,6 +4,7 @@ function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const shots = c.dramaScreenshots
   const [p1] = c.dramaPosters
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -70,7 +71,7 @@ footer{padding:40px 0;text-align:center;color:#86868b;font-size:12px;border-top:
 <div class="wrap">
   <nav class="nav">
     <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-    <a href="${appDownloadUrl}" class="btn btn-blue">Download</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-blue">Download</a>` : ''}
   </nav>
 
   <section class="hero">
@@ -78,7 +79,7 @@ footer{padding:40px 0;text-align:center;color:#86868b;font-size:12px;border-top:
     <div class="sub">${c.tagline}</div>
     <p class="desc">${c.description}</p>
     <div class="hero-btns">
-      <a href="${appDownloadUrl}" class="btn btn-blue">⬇ Download Now</a>
+      ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-blue">⬇ Download Now</a>` : ''}
       <a href="#features" class="btn btn-ghost">Learn more ›</a>
     </div>
     <div class="phone-stage">
@@ -127,7 +128,7 @@ footer{padding:40px 0;text-align:center;color:#86868b;font-size:12px;border-top:
   <section class="cta">
     <h2>Get started today.</h2>
     <p>Download ${siteName} and start watching in seconds.</p>
-    <a href="${appDownloadUrl}" class="btn btn-blue">⬇ Download Free</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-blue">⬇ Download Free</a>` : ''}
   </section>
 
   <footer>© ${new Date().getFullYear()} ${siteName}. All rights reserved.</footer>

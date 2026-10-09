@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const posters = c.dramaPosters.slice(0, 6)
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,7 +118,7 @@ a{text-decoration:none;color:inherit}
 <div class="wrap">
   <nav class="nav">
     <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-    <a href="${appDownloadUrl}" class="btn btn-pink">⬇ Get App</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-pink">⬇ Get App</a>` : ''}
   </nav>
 
   <section class="hero">
@@ -125,7 +126,7 @@ a{text-decoration:none;color:inherit}
     <h1><span class="grad">${siteName}</span></h1>
     <p class="lead">${c.tagline}. Dive into a cyberpunk universe of endless short stories, streamed in stunning HD quality — every single day.</p>
     <div class="hero-btns">
-      <a href="${appDownloadUrl}" class="btn btn-pink">⚡ Enter ${siteName}</a>
+      ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-pink">⚡ Enter ${siteName}</a>` : ''}
       <a href="#features" class="btn btn-outline">Explore Now ›</a>
     </div>
     <div class="stats">
@@ -167,7 +168,7 @@ a{text-decoration:none;color:inherit}
     <div class="cta">
       <h2>Ready for the Next Episode?</h2>
       <p>Download ${siteName} and join millions of drama lovers — 100% free, forever.</p>
-      <a href="${appDownloadUrl}" class="btn btn-pink">🎬 Download ${siteName} Now</a>
+      ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-pink">🎬 Download ${siteName} Now</a>` : ''}
     </div>
   </section>
 

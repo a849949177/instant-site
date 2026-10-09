@@ -37,6 +37,7 @@
             v-model="form.appDownloadUrl"
             placeholder="https://play.google.com/... 或 https://apps.apple.com/..."
             size="large"
+            clearable
           />
         </el-form-item>
 
@@ -73,6 +74,63 @@
           </div>
           <div class="text-xs text-gray-400 mt-2 ml-[120px]">
             建议尺寸 512×512 像素，PNG/JPG 格式
+          </div>
+        </el-form-item>
+
+        <el-divider />
+
+        <el-form-item label="隐私政策链接" prop="privacyUrl">
+          <el-input
+            v-model="form.privacyUrl"
+            placeholder="https://your-domain.com/privacy-policy"
+            size="large"
+            clearable
+          />
+        </el-form-item>
+
+        <el-form-item label="联系邮箱" prop="supportEmail">
+          <el-input
+            v-model="form.supportEmail"
+            type="email"
+            placeholder="support@example.com"
+            size="large"
+            clearable
+          />
+        </el-form-item>
+
+        <el-form-item label="自定义域名" prop="customDomain">
+          <el-input
+            v-model="form.customDomain"
+            placeholder="game.cdf68.com（选填，绑定后 https://此域名/app-ads.txt 可直接访问）"
+            size="large"
+            clearable
+          />
+          <div class="text-xs text-gray-400 mt-2">
+            填写后请将该域名 A 记录解析到本服务器 IP
+          </div>
+        </el-form-item>
+
+        <el-form-item label="app-ads.txt" prop="adsTxtContent">
+          <div class="w-full">
+            <div class="flex items-center gap-3 flex-wrap">
+              <el-button size="large" @click="triggerAdsInput">
+                <el-icon class="mr-1"><UploadFilled /></el-icon>
+                {{ form.adsTxtContent ? '重新上传 app-ads.txt' : '上传 app-ads.txt' }}
+              </el-button>
+              <input
+                ref="adsInput"
+                type="file"
+                accept=".txt,text/plain"
+                class="hidden"
+                @change="handleAdsUpload"
+              />
+              <span v-if="form.adsTxtContent" class="text-sm text-gray-500">
+                已加载 {{ adsLineCount }} 行，{{ (form.adsTxtContent.length / 1024).toFixed(1) }} KB
+              </span>
+              <span v-else class="text-sm text-gray-400">
+                用于 AdMob / 广告变现平台验证（上传后文件部署到 /static/{slug}/app-ads.txt）
+              </span>
+            </div>
           </div>
         </el-form-item>
       </el-form>
@@ -205,26 +263,44 @@ const step = ref(1)
 const creating = ref(false)
 const createdSite = ref<Site | null>(null)
 
-const presetIcons = [
-  makeIconUrl('cinema,drama,app icon,movie clapper,gradient purple pink,modern minimal,flat design'),
-  makeIconUrl('mobile app icon,short drama,video play button,gold luxury,elegant'),
-  makeIconUrl('cute app icon,kawaii drama heart,pink pastel,chibi style,adorable'),
-  makeIconUrl('dark app icon,mystery thriller,dark purple red glow,neon,cinematic'),
-  makeIconUrl('family app icon,warm home heart,soft orange cream,wholesome,cozy'),
-  makeIconUrl('ancient chinese drama app icon,gold classic hanfu,traditional elegant')
+const PRESET_ICON_ASSETS = [
+  '/assets/images/app-icon-01-clapper.png',
+  '/assets/images/app-icon-02-goldplay.png',
+  '/assets/images/app-icon-03-kawaii.png',
+  '/assets/images/app-icon-04-neonmystery.png',
+  '/assets/images/app-icon-05-warmhome.png',
+  '/assets/images/app-icon-06-classicgold.png'
 ]
 
-function makeIconUrl(prompt: string) {
-  return `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt + ',square app store icon,high quality,centered')}&image_size=square`
-}
+const PRESET_POSTER_ASSETS = [
+  '/assets/images/poster-01-urban-romance.png',
+  '/assets/images/poster-02-costume.png',
+  '/assets/images/poster-03-thriller.png',
+  '/assets/images/poster-04-youth-sweet.png',
+  '/assets/images/poster-05-revenge.png',
+  '/assets/images/poster-06-xianxia.png'
+]
+
+const PRESET_SCREENSHOT_ASSETS = [
+  '/assets/images/screenshot-01-player.png',
+  '/assets/images/screenshot-02-category.png',
+  '/assets/images/screenshot-03-homepage.png'
+]
+
+const presetIcons = PRESET_ICON_ASSETS
 
 const formRef = ref<FormInstance>()
 const iconInput = ref<HTMLInputElement>()
+const adsInput = ref<HTMLInputElement>()
 
 const form = reactive({
   siteName: '',
-  appDownloadUrl: 'https://example.com/download',
+  appDownloadUrl: '',
   appIcon: presetIcons[0],
+  privacyUrl: '',
+  supportEmail: '',
+  adsTxtContent: '',
+  customDomain: '',
   templateId: ''
 })
 
@@ -234,12 +310,35 @@ const rules: FormRules = {
     { min: 2, max: 24, message: '名称长度 2-24 字符', trigger: 'blur' }
   ],
   appDownloadUrl: [
-    { required: true, message: '请输入APP下载链接', trigger: 'blur' }
+    { type: 'url', message: '请输入合法的URL', trigger: 'blur' }
   ],
   appIcon: [
     { required: true, message: '请选择站点图标', trigger: 'change' }
+  ],
+  privacyUrl: [
+    { type: 'url', message: '请输入合法的URL', trigger: 'blur' }
+  ],
+  supportEmail: [
+    { type: 'email', message: '请输入合法的邮箱地址', trigger: 'blur' }
+  ],
+  customDomain: [
+    {
+      validator: (_rule, value, cb) => {
+        if (!value) return cb()
+        const v = value.trim().toLowerCase()
+        if (v.includes('/') || v.startsWith('http')) return cb(new Error('请输入纯域名（不要包含 http:// 或 /）'))
+        if (v !== encodeURIComponent(v)) return cb(new Error('域名格式不正确'))
+        cb()
+      },
+      trigger: 'blur'
+    }
   ]
 }
+
+const adsLineCount = computed(() => {
+  if (!form.adsTxtContent) return 0
+  return form.adsTxtContent.split(/\r?\n/).length
+})
 
 function handleIconUpload(e: Event) {
   const input = e.target as HTMLInputElement
@@ -254,6 +353,24 @@ function handleIconUpload(e: Event) {
 
 function triggerIconInput() {
   iconInput.value?.click()
+}
+
+function triggerAdsInput() {
+  adsInput.value?.click()
+}
+
+function handleAdsUpload(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = ev => {
+    const txt = ev.target?.result as string
+    form.adsTxtContent = txt || ''
+    ElMessage.success(`已加载 app-ads.txt (${file.size} bytes)`)
+  }
+  reader.readAsText(file, 'utf-8')
+  input.value = ''
 }
 
 async function nextStep() {
@@ -276,17 +393,8 @@ function getTemplatePreview(tpl: ReturnType<typeof getTemplate> & {}) {
       tagline: '海量短剧，随心看',
       description: '汇集全网超人气短剧，涵盖都市、古装、甜宠、逆袭、悬疑等多种题材。每日更新，高清画质，流畅播放。',
       highlights: ['海量短剧库：10000+精品短剧随心看', '每日更新：热门新剧抢先看', '高清播放：1080P蓝光画质', '离线缓存：没网也能看好剧'],
-      dramaPosters: [
-        makeImageUrl('Short drama poster, modern urban romance, cinematic lighting'),
-        makeImageUrl('Short drama poster, ancient chinese costume romance hanfu'),
-        makeImageUrl('Short drama poster, suspense thriller crime detective rain'),
-        makeImageUrl('Short drama poster, sweet youth romance cherry blossoms')
-      ],
-      dramaScreenshots: [
-        makeImageUrl('mobile app ui, short drama video player interface, modern design'),
-        makeImageUrl('mobile app ui, short drama category selection, card layout'),
-        makeImageUrl('mobile app homepage, personalized drama recommendations')
-      ],
+      dramaPosters: PRESET_POSTER_ASSETS.slice(0, 4),
+      dramaScreenshots: PRESET_SCREENSHOT_ASSETS,
       testimonials: [
         { name: '王女士', text: '短剧太上头了！每天通勤都在看，根本停不下来！' },
         { name: '李先生', text: '作为短剧重度用户，这个APP剧多、更新快、还免费，简直是神仙软件！' },
@@ -295,10 +403,6 @@ function getTemplatePreview(tpl: ReturnType<typeof getTemplate> & {}) {
     }
   }
   return renderTemplate(demoSite)
-}
-
-function makeImageUrl(p: string) {
-  return `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(p)}&image_size=portrait_4_3`
 }
 
 async function createSite() {
@@ -313,7 +417,11 @@ async function createSite() {
       siteName: form.siteName,
       appDownloadUrl: form.appDownloadUrl,
       appIcon: form.appIcon,
-      templateId: form.templateId
+      templateId: form.templateId,
+      privacyUrl: form.privacyUrl || undefined,
+      supportEmail: form.supportEmail || undefined,
+      adsTxtContent: form.adsTxtContent || undefined,
+      customDomain: (form.customDomain?.trim().toLowerCase() ?? '') || ''
     })
   } catch (e) {
     console.error(e)

@@ -1,30 +1,50 @@
 <template>
   <div class="max-w-6xl mx-auto">
-    <div class="mb-8 flex items-center gap-3">
-      <el-button circle @click="$router.back()">
-        <el-icon><ArrowLeft /></el-icon>
-      </el-button>
+    <div class="mb-8 flex items-start justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">更换模板</h1>
-        <p class="text-gray-500 text-sm" v-if="site">
-          当前站点：<span class="font-medium text-gray-700">{{ site.siteName }}</span>
-          · 当前模板：<span class="font-medium text-indigo-600">{{ currentTplName }}</span>
-        </p>
+        <div class="text-xs text-gray-400 mb-2">
+          <router-link to="/" class="text-indigo-500 hover:underline">站点列表</router-link>
+          <span class="mx-2">/</span>
+          更换模板
+        </div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">更换模板</h1>
+        <p class="text-gray-500">为「{{ site?.siteName || '-' }}」选择新的官网模板</p>
       </div>
+      <router-link
+        to="/"
+        class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50"
+      >
+        <el-icon><Back /></el-icon>
+        返回列表
+      </router-link>
     </div>
 
-    <div v-if="loading" class="py-20 text-center text-gray-400">
-      <el-icon class="text-4xl animate-spin mb-3"><Loading /></el-icon>
-      <div>加载中...</div>
-    </div>
+    <div v-loading="loading" class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+      <div v-if="site" class="mb-6 rounded-2xl bg-gray-50 border border-gray-100 p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <img :src="site.appIcon" class="w-14 h-14 rounded-2xl object-cover border border-white shadow" />
+            <div class="min-w-0">
+              <div class="font-bold text-gray-800 text-lg truncate">{{ site.siteName }}</div>
+              <div class="text-sm text-gray-500 truncate">当前模板：{{ currentTplName }}</div>
+              <div class="text-xs text-gray-400 mt-1">访问路径：/s/{{ site.slug }}</div>
+            </div>
+          </div>
+          <a
+            :href="`/s/${site.slug}`"
+            target="_blank"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+          >
+            <el-icon><View /></el-icon>
+            查看当前站点
+          </a>
+        </div>
+      </div>
 
-    <div v-else-if="!site" class="py-20 text-center text-gray-400">
-      <p>站点不存在</p>
-      <el-button class="mt-4" @click="$router.push('/')">返回列表</el-button>
-    </div>
+      <h2 class="text-xl font-bold text-gray-800 mb-2">选择模板</h2>
+      <p class="text-gray-500 mb-6">点击卡片即可切换预览，确认后应用到当前站点</p>
 
-    <div v-else>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <div
           v-for="tpl in TEMPLATES"
           :key="tpl.id"
@@ -32,27 +52,19 @@
           class="rounded-2xl overflow-hidden border-2 cursor-pointer transition-all duration-300 bg-white"
           :class="selectedId === tpl.id
             ? 'border-indigo-500 shadow-xl scale-[1.02]'
-            : site.templateId === tpl.id
-              ? 'border-green-300 shadow-md'
-              : 'border-gray-100 hover:border-gray-300 hover:shadow-md'"
+            : 'border-gray-100 hover:border-gray-300 hover:shadow-md'"
         >
           <div class="relative h-44 bg-gray-50 overflow-hidden">
             <iframe
               :srcdoc="getPreview(tpl.id)"
               class="w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none"
-              sandbox="allow-scripts"
+              sandbox="allow-same-origin"
             ></iframe>
             <div
               v-if="selectedId === tpl.id"
               class="absolute top-2 right-2 w-7 h-7 bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg"
             >
               <el-icon><Check /></el-icon>
-            </div>
-            <div
-              v-else-if="site.templateId === tpl.id"
-              class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-green-500 text-white text-xs font-medium shadow"
-            >
-              当前
             </div>
           </div>
           <div class="p-4">
@@ -65,38 +77,49 @@
         </div>
       </div>
 
-      <div class="sticky bottom-6 z-10 flex justify-center">
-        <div class="bg-white/90 backdrop-blur-xl shadow-2xl rounded-2xl px-6 py-4 border border-gray-100 flex items-center gap-4">
-          <div class="text-sm text-gray-500">
-            已选择:
-            <span class="font-bold text-gray-800 ml-1">{{ selectedTpl?.name || '无' }}</span>
-            <span v-if="selectedId && selectedId !== site.templateId" class="text-yellow-600 ml-2">(新)</span>
-          </div>
-          <el-button size="large" @click="$router.back()">取消</el-button>
-          <el-button
-            size="large"
-            type="primary"
-            :disabled="!selectedId || selectedId === site.templateId"
-            :loading="saving"
-            @click="apply"
-          >
-            <el-icon class="mr-1"><Brush /></el-icon>
-            应用此模板
-          </el-button>
-        </div>
+      <div class="mt-8 flex justify-between gap-3">
+        <el-button size="large" @click="$router.push('/')">
+          <el-icon class="mr-1"><ArrowLeft /></el-icon>
+          返回列表
+        </el-button>
+        <el-button
+          size="large"
+          type="primary"
+          :disabled="!selectedId || !site || selectedId === site.templateId"
+          :loading="saving"
+          @click="apply"
+        >
+          <el-icon class="mr-1"><MagicStick /></el-icon>
+          {{ selectedId && selectedId === site?.templateId ? '已是当前模板' : '确认更换模板' }}
+        </el-button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowLeft, Loading, Check, Brush } from '@element-plus/icons-vue'
-import type { Site } from '@/types'
-import { getSite, updateSite } from '@/stores/siteStore'
+import { ArrowLeft, Back, Check, MagicStick, View } from '@element-plus/icons-vue'
 import { TEMPLATES, getTemplate, renderTemplate } from '@/templates'
+import { getSite, updateSite } from '@/stores/siteStore'
+import type { Site } from '@/types'
+
+const PRESET_POSTER_ASSETS = [
+  '/assets/images/poster-01-urban-romance.png',
+  '/assets/images/poster-02-costume.png',
+  '/assets/images/poster-03-thriller.png',
+  '/assets/images/poster-04-youth-sweet.png',
+  '/assets/images/poster-05-revenge.png',
+  '/assets/images/poster-06-xianxia.png'
+]
+
+const PRESET_SCREENSHOT_ASSETS = [
+  '/assets/images/screenshot-01-player.png',
+  '/assets/images/screenshot-02-category.png',
+  '/assets/images/screenshot-03-homepage.png'
+]
 
 const route = useRoute()
 const router = useRouter()
@@ -107,28 +130,32 @@ const site = ref<Site | null>(null)
 const selectedId = ref('')
 
 const currentTplName = computed(() => site.value ? getTemplate(site.value.templateId)?.name || '-' : '-')
-const selectedTpl = computed(() => getTemplate(selectedId.value))
 
-function makeImageUrl(p: string) {
-  return `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(p)}&image_size=portrait_4_3`
-}
-
-function getPreview(tplId: string) {
+function getPreview(templateId: string) {
   if (!site.value) return ''
-  const demo: Site = {
+  const demoSite: Site = {
     ...site.value,
-    templateId: tplId
+    templateId,
+    generatedContent: {
+      ...site.value.generatedContent,
+      dramaPosters: site.value.generatedContent.dramaPosters?.length
+        ? site.value.generatedContent.dramaPosters
+        : PRESET_POSTER_ASSETS.slice(0, 4),
+      dramaScreenshots: site.value.generatedContent.dramaScreenshots?.length
+        ? site.value.generatedContent.dramaScreenshots
+        : PRESET_SCREENSHOT_ASSETS
+    }
   }
-  return renderTemplate(demo)
+  return renderTemplate(demoSite)
 }
 
 async function apply() {
-  if (!site.value || !selectedId.value) return
+  if (!site.value || !selectedId.value || selectedId.value === site.value.templateId) return
   saving.value = true
   try {
-    const r = await updateSite(site.value.id, { templateId: selectedId.value })
-    if (r) {
-      ElMessage.success('模板更换成功！')
+    const updated = await updateSite(site.value.id, { templateId: selectedId.value })
+    if (updated) {
+      ElMessage.success('模板更换成功')
       router.push('/')
     }
   } finally {
@@ -138,9 +165,14 @@ async function apply() {
 
 onMounted(async () => {
   const id = route.params.id as string
-  const s = await getSite(id)
-  site.value = s
-  if (s) selectedId.value = s.templateId
+  const data = await getSite(id)
+  if (!data) {
+    ElMessage.error('站点不存在')
+    router.push('/')
+    return
+  }
+  site.value = data
+  selectedId.value = data.templateId
   loading.value = false
 })
 </script>

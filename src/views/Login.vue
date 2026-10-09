@@ -5,14 +5,6 @@
     <div class="absolute inset-0 opacity-[0.07]" style="background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:40px 40px;"></div>
 
     <div class="relative z-10 w-full max-w-md mx-6">
-      <div class="text-center mb-8">
-        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/95 shadow-2xl flex items-center justify-center">
-          <span class="text-3xl font-black bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">瞬</span>
-        </div>
-        <h1 class="text-3xl font-black text-white mb-1 tracking-wide">瞬站</h1>
-        <p class="text-white/80 text-sm">Instant Site · 管理后台</p>
-      </div>
-
       <div class="bg-white rounded-3xl shadow-2xl p-8">
         <h2 class="text-xl font-bold text-gray-800 mb-6">管理员登录</h2>
 
@@ -59,7 +51,7 @@
       </div>
 
       <p class="mt-6 text-center text-white/60 text-xs">
-        © {{ new Date().getFullYear() }} 瞬站 Instant Site
+        © {{ new Date().getFullYear() }}
       </p>
     </div>
   </div>

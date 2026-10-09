@@ -3,6 +3,7 @@ import type { Template, Site } from '@/types'
 function render(site: Site): string {
   const { siteName, appDownloadUrl, appIcon, generatedContent: c } = site
   const posters = c.dramaPosters.slice(0, 6)
+  const hasDl = !!(appDownloadUrl && String(appDownloadUrl).trim())
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,12 +53,12 @@ footer{padding:40px 0;text-align:center;color:#555;font-size:13px;border-top:1px
 <div class="wrap">
   <nav class="nav">
     <div class="logo"><img src="${appIcon}" alt=""><span>${siteName}</span></div>
-    <a href="${appDownloadUrl}" class="btn btn-primary">Get App</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Get App</a>` : ''}
   </nav>
   <section class="hero">
     <h1>${siteName}</h1>
     <p>${c.tagline}</p>
-    <a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download Now</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">⬇ Download Now</a>` : ''}
   </section>
   <section class="section">
     <h2>Powerful Features</h2>
@@ -83,7 +84,7 @@ footer{padding:40px 0;text-align:center;color:#555;font-size:13px;border-top:1px
   <section class="cta-wrap">
     <h2>Ready to Binge?</h2>
     <p>Install ${siteName} today and unlock 10,000+ hit dramas</p>
-    <a href="${appDownloadUrl}" class="btn btn-primary">Download Free</a>
+    ${hasDl ? `<a href="${appDownloadUrl}" class="btn btn-primary">Download Free</a>` : ''}
   </section>
   <footer>© ${new Date().getFullYear()} ${siteName}. All rights reserved.</footer>
 </div>

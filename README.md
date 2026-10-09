@@ -7,11 +7,13 @@
 ## ✨ 功能特性
 
 - 🏗 **支持创建 N 个独立官网站点**，每个站点分配独立的访问路径 `/s/{随机slug}`（如 `/s/xZFeL0cAPy`）
+- 🎯 **自定义域名绑定**：每个站点可绑定独立一级/二级域名，直接访问域名根路径即可打开对应站点
 - 📝 **极简建站流程**：只需填写 3 项基础信息 + 选择模板，3 步完成官网发布
 - 🎨 **12 套预设英文模板**（覆盖短剧主流题材：现代/古装/甜宠/悬疑/都市/商务...），支持后续无限扩展
 - ♻️ **模板随时切换**：已创建的站点可一键更换模板风格，无需重新填写信息
 - 🌐 **真正的 SAAS 模式**：所有站点数据存储在服务器硬盘，任何设备/浏览器通过 `https://你的域名/s/{slug}` 直接对外访问，无需部署
 - 📦 **ZIP 静态导出**：一键下载完整静态站点压缩包，可自行部署到 Vercel / Netlify / OSS / 自有服务器
+- 💸 **AdMob / Google Play 合规**：自定义域名根路径自动暴露 `/app-ads.txt` 和 `/delete-account` 两个合规页面
 - 🔐 **管理员登录**：默认账号密码保护后台管理，公开站点访问页无需登录
 - 🖼 **自动配图**：模板中所有短剧海报/APP 截图/图标均已预设好，开箱即用
 
@@ -75,19 +77,6 @@ npm run dev
 | 🟢 前端管理后台 | **http://localhost:5173** | 登录 / 创建站点 / 管理列表 |
 | 🔵 后端 API | http://localhost:3001 | 接口 + 站点 JSON 静态托管（Vite 自动代理） |
 | 🌐 公开站点示例 | http://localhost:5173/s/{slug} | 任何人均可直接访问，无需登录 |
-
-### 3. 默认管理员账号
-
-> 在登录页手动输入，界面不会预填：
-
-```
-账号：admin
-密码：admin
-```
-
-修改默认账号密码：编辑 [server.cjs](server.cjs) 顶部的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`。
-
----
 
 ## 📁 目录结构
 
@@ -170,7 +159,74 @@ server {
 2. 将 ZIP 解压内容分别部署到 Vercel / Netlify / Cloudflare Pages（免费自动分配二级域名，如 `drama-xxx.vercel.app`）
 3. 或上传到阿里云 OSS / 腾讯云 COS → 绑定你自己的二级域名（如 `drama1.yourdomain.com`）
 
-每个 ZIP 是**完全独立的纯静态页面**，双击 `index.html` 即可本地打开预览。
+每个 ZIP 是**完全独立的纯静态单文件 HTML 页面**，双击 `index.html` 即可本地打开预览。
+
+### 方式三：站点绑定自定义域名
+
+本系统支持为**每个站点单独绑定一个独立域名**（一级或二级均可）。用户访问该域名根路径时，系统自动解析 Host 请求头并展示对应站点，**无需部署多个实例或手动导出 ZIP**。
+
+#### 1. 站点后台配置
+
+在 **创建站点 / 编辑站点** 时，在 `自定义域名 (Custom Domain)` 字段填入你的域名，例如：
+
+```
+xx.xxx.com
+```
+
+> ⚠️ 注意：仅填写域名本体，不要带 `http://`、`https://`、结尾 `/` 或端口号。多个站点不要重复绑定同一域名。
+
+配置生效后，该域名对应的访问映射表：
+
+| 用户访问 URL | 实际对应内容 | 说明 |
+|---|---|---|
+| `http(s)://你的自定义域名/` | 站点网页（同 `/s/{slug}`） | 普通访客打开的首页 |
+| `http(s)://你的自定义域名/app-ads.txt` | 该站点的 `adsTxtContent` | AdMob / AdSense 平台要求的根路径文件 |
+| `http(s)://你的自定义域名/delete-account` | 该站点的 GAID 数据注销申请页 | Google Play 数据安全政策要求 |
+
+#### 2. Nginx 反向代理配置（关键 · 请严格遵循）
+
+无论是主域名（管理后台域名）还是自定义站点域名，**最终都要反代到同一个 Express 监听端口（默认 3001）**，后端会自动根据 Host 头区分该返回管理后台还是某个站点。
+
+> 🔥 **三大硬性要求（缺一不可）**：
+> 1. `proxy_set_header Host $host;` 必须写在 `server {}` 级别（写在 `location` 里无效），后端**完全依赖此头识别自定义域名**
+> 2. HTTP（80 端口）环境下 **千万不要** 设置 `proxy_cookie_flags ~ secure;` 或在 Cookie 中加 `Secure` 标记，会导致登录态失效
+> 3. **绝对不能** 对 Node 反代使用 `try_files $uri $uri/ /index.php?$args;` 这类 PHP 重写规则，否则 `/app-ads.txt` 等请求会被 Nginx 直接 404 / 跳转，无法到达后端
+
+一个完整可复用的 Nginx 配置模板（适用于主域名和任意数量的自定义站点域名）：
+
+```nginx
+server {
+    listen 80;
+
+    # ★★★ 这里可以同时写多个域名，主后台域名 + 所有绑定的站点域名(可用正则匹配避免每次都要加域名)
+    # 例如：
+    # server_name admin.cdf6688.com ~^.*page\.cdf6688\.com$;
+    server_name 你的主域名.com  自定义站点1  自定义站点2;
+
+    # ★★★ 必须放在 server 级！让所有请求（包括 /app-ads.txt）都能透传 Host
+    proxy_set_header Host               $host;
+    proxy_set_header X-Real-IP          $remote_addr;
+    proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto  $scheme;
+    proxy_http_version 1.1;
+
+    # 默认 80 端口不要设置 Secure，否则 Cookie 无法写入 → 登录无状态
+    # 如果已套 HTTPS（443 端口），则可以加下面这行：
+    # proxy_cookie_flags ~ secure samesite=strict;
+
+    client_max_body_size 300m;
+
+    location / {
+        # ★ 把所有请求都交给 Express 处理，不要写 try_files
+        proxy_pass http://127.0.0.1:3001;
+        proxy_read_timeout 300s;
+        proxy_connect_timeout 10s;
+    }
+
+    # ⚠ 不要加任何 app-ads.txt 的 rewrite！不要跳登录页！
+    # 后端会按 Host 头匹配站点后直接返回纯文本内容，无需 Nginx 额外插手
+}
+```
 
 ---
 
@@ -219,6 +275,10 @@ export const tpl13YourName: Template = {
 | `/login` | 公开 | 登录页 |
 | `/s/:slug` | **完全公开** | 任何人访问站点，不显示管理条 |
 | `/s/:slug` + **管理员已登录** | 公开 + 底部管理条 | 创建者浏览器才显示「编辑 / 换模板 / 导出ZIP」管理条 |
+| 自定义域名根路径 `/` | **完全公开** | 打开对应绑定的站点 |
+| 自定义域名 `/` + **管理员已登录** | 公开 + 底部管理条 | 同域名下登录过后台，访问自定义站点也会显示管理条 |
+| 自定义域名 `/app-ads.txt` | 公开（纯文本） | 按 Host 匹配对应站点的 adsTxtContent，平台校验必需 |
+| 自定义域名 `/delete-account` | 公开（HTML） | Google Play 要求的 GAID 数据注销表单页 |
 | `/` / `/create` / `/edit/*` / `/change-template/*` | **需登录** | 管理后台路由，未登录自动跳转 `/login` |
 
 ---

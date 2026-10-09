@@ -42,37 +42,34 @@ function pickRandom<T>(arr: T[], n: number): T[] {
   return shuffled.slice(0, n)
 }
 
-function makeImageUrl(prompt: string, size: 'landscape_16_9' | 'portrait_4_3' | 'square' = 'landscape_16_9') {
-  const encoded = encodeURIComponent(prompt)
-  return `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encoded}&image_size=${size}`
-}
+const POSTER_ASSETS = [
+  '/assets/images/poster-01-urban-romance.png',
+  '/assets/images/poster-02-costume.png',
+  '/assets/images/poster-03-thriller.png',
+  '/assets/images/poster-04-youth-sweet.png',
+  '/assets/images/poster-05-revenge.png',
+  '/assets/images/poster-06-xianxia.png'
+]
 
-export function generateContent(siteName: string): GeneratedContent {
+const SCREENSHOT_ASSETS = [
+  '/assets/images/screenshot-01-player.png',
+  '/assets/images/screenshot-02-category.png',
+  '/assets/images/screenshot-03-homepage.png'
+]
+
+const DESCRIPTIONS_PREFIX = DESCRIPTIONS
+
+export function generateContent(_siteName: string): GeneratedContent {
   const tagline = TAGLINES[Math.floor(Math.random() * TAGLINES.length)]
   const description = DESCRIPTIONS_PREFIX[Math.floor(Math.random() * DESCRIPTIONS_PREFIX.length)]
   const highlights = pickRandom(HIGHLIGHTS_POOL, 4)
   const testimonials = pickRandom(TESTIMONIALS_POOL, 3)
 
-  const posterPrompts = [
-    `Short drama poster, modern urban romance, handsome CEO and beautiful woman, cinematic lighting, dramatic composition, movie poster style, photorealistic, 4k`,
-    `Short drama poster, ancient Chinese costume romance, elegant prince and princess in hanfu, traditional palace background, beautiful colors, cinematic poster, photorealistic`,
-    `Short drama poster, suspense thriller crime, detective in raincoat, dark moody atmosphere, neon city lights, cinematic poster style, photorealistic`,
-    `Short drama poster, sweet youth romance, college couple, cherry blossoms spring, warm sunlight, dreamy pastel colors, movie poster, photorealistic`,
-    `Short drama poster, family comeback revenge drama, powerful woman in suit, dramatic lighting, luxury mansion background, cinematic poster, photorealistic`,
-    `Short drama poster, fantasy wuxia xianxia, immortal cultivator with sword, misty mountains, magical glowing effects, epic cinematic poster, photorealistic`
-  ]
-
-  const screenshotPrompts = [
-    `mobile app screenshot showing short drama video player interface, modern UI design, dark theme, video playing, progress bar, buttons, clean interface`,
-    `mobile app UI showing short drama category selection page, beautiful card layout with drama posters, modern colorful design, user profile top bar`,
-    `mobile app homepage UI screenshot, personalized short drama recommendations, trending now section, banner carousel, elegant user interface`
-  ]
-
-  const dramaPosters = posterPrompts.map(p => makeImageUrl(p, 'portrait_4_3'))
-  const dramaScreenshots = screenshotPrompts.map(p => makeImageUrl(p, 'portrait_4_3'))
+  const dramaPosters = [...POSTER_ASSETS].sort(() => Math.random() - 0.5)
+  const dramaScreenshots = [...SCREENSHOT_ASSETS].sort(() => Math.random() - 0.5)
 
   return {
-    tagline: tagline,
+    tagline,
     description,
     highlights,
     dramaPosters,
@@ -80,5 +77,3 @@ export function generateContent(siteName: string): GeneratedContent {
     testimonials
   }
 }
-
-const DESCRIPTIONS_PREFIX = DESCRIPTIONS

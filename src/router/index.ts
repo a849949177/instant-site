@@ -45,6 +45,18 @@ const routes: RouteRecordRaw[] = [
     name: 'SiteView',
     component: () => import('@/views/SiteView.vue'),
     meta: { public: true, skipAuthCheck: true }
+  },
+  {
+    path: '/s/:slug/delete-account',
+    name: 'DeleteAccount',
+    component: () => import('@/views/DeleteAccount.vue'),
+    meta: { public: true, skipAuthCheck: true }
+  },
+  {
+    path: '/delete-account',
+    name: 'DeleteAccountRoot',
+    component: () => import('@/views/DeleteAccount.vue'),
+    meta: { public: true, skipAuthCheck: true }
   }
 ]
 
@@ -57,6 +69,19 @@ router.beforeEach(async (to, _from, next) => {
   if (to.meta?.skipAuthCheck) {
     next()
     return
+  }
+
+  if (to.path === '/' || to.path === '/delete-account') {
+    try {
+      const res = await fetch('/api/site-by-current-domain', { credentials: 'include' })
+      if (res.ok) {
+        const data = await res.json() as any
+        if (data?.site) {
+          next()
+          return
+        }
+      }
+    } catch {}
   }
 
   const isPublic = to.matched.some(r => r.meta?.public)
