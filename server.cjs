@@ -1,5 +1,6 @@
 const path = require('path')
 const fs = require('fs')
+const crypto = require('crypto')
 const express = require('express')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
@@ -61,6 +62,9 @@ const SITES_DIR = path.join(__dirname, 'sites')
 const PUBLIC_DIR = path.join(__dirname, 'public')
 const PUBLIC_STATIC_DIR = path.join(PUBLIC_DIR, 'static')
 const DIST_STATIC_DIR = path.join(DIST_DIR, 'static')
+const UPLOADS_URL_PREFIX = '/assets/uploads/'
+const PUBLIC_UPLOADS_DIR = path.join(PUBLIC_DIR, 'assets', 'uploads')
+const DIST_UPLOADS_DIR = path.join(DIST_DIR, 'assets', 'uploads')
 const ADMIN_USER = CONFIG.adminUser
 const ADMIN_PASS = CONFIG.adminPass
 const SESSIONS = new Map()
@@ -88,6 +92,8 @@ const LOCAL_ICONS = [
 
 if (!fs.existsSync(SITES_DIR)) fs.mkdirSync(SITES_DIR, { recursive: true })
 if (!fs.existsSync(DIST_DIR)) fs.mkdirSync(DIST_DIR, { recursive: true })
+if (!fs.existsSync(PUBLIC_UPLOADS_DIR)) fs.mkdirSync(PUBLIC_UPLOADS_DIR, { recursive: true })
+if (!fs.existsSync(DIST_UPLOADS_DIR)) fs.mkdirSync(DIST_UPLOADS_DIR, { recursive: true })
 migrateExistingSites()
 
 app.use(cors({ origin: true, credentials: true }))
@@ -199,9 +205,29 @@ function isValidHost(host) {
   return host.includes('.')
 }
 
+function materializeAppIcon(site) {
+  const str = String(site.appIcon || '')
+  const matched = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/.exec(str)
+  if (!matched) return
+  const ext = matched[1] === 'jpeg' ? 'jpg' : matched[1]
+  const buf = Buffer.from(matched[2], 'base64')
+  if (!buf.length) return
+  const name = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16) + '.' + ext
+  for (const dir of [PUBLIC_UPLOADS_DIR, DIST_UPLOADS_DIR]) {
+    try {
+      const full = path.join(dir, name)
+      if (!fs.existsSync(full)) fs.writeFileSync(full, buf)
+    } catch (e) {
+      console.warn('图标落盘失败:', e.message)
+    }
+  }
+  site.appIcon = UPLOADS_URL_PREFIX + name
+}
+
 function writeSite(site) {
-  if (!site || !site.slug) return
+  if (!site || !site.slug) return null
   const normalized = normalizeSite(site)
+  materializeAppIcon(normalized)
   const p = path.join(SITES_DIR, safeSlug(site.slug) + '.json')
   fs.writeFileSync(p, JSON.stringify(normalized, null, 0), 'utf-8')
   const publicDir = path.join(DIST_DIR, 'sites')
@@ -227,6 +253,7 @@ function writeSite(site) {
       try { if (fs.existsSync(adsDir2) && fs.readdirSync(adsDir2).length === 0) fs.rmdirSync(adsDir2) } catch {}
     }
   } catch {}
+  return normalized
 }
 
 function deleteSiteFiles(slug) {
@@ -315,8 +342,13 @@ app.get('/api/auth/check', (req, res) => {
   res.json({ ok: false })
 })
 
+function toSiteSummary(site) {
+  const { adsTxtContent, ...rest } = site
+  return rest
+}
+
 app.get('/api/sites', requireAuth, (req, res) => {
-  res.json(listAllSites())
+  res.json(listAllSites().map(toSiteSummary))
 })
 
 app.get('/api/sites/:id', requireAuth, (req, res) => {
@@ -358,8 +390,7 @@ app.post('/api/sites', requireAuth, (req, res) => {
     createdAt: now,
     updatedAt: now
   }
-  writeSite(site)
-  res.json(site)
+  res.json(writeSite(site) || site)
 })
 
 app.put('/api/sites/:id', requireAuth, (req, res) => {
@@ -400,8 +431,7 @@ app.put('/api/sites/:id', requireAuth, (req, res) => {
     customDomain
   }
   if (data.siteName && data.siteName !== prev.siteName) merged.generatedContent = contentGenerate(data.siteName)
-  writeSite(merged)
-  res.json(merged)
+  res.json(writeSite(merged) || merged)
 })
 
 app.delete('/api/sites/:id', requireAuth, (req, res) => {

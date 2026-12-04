@@ -4,6 +4,7 @@ import type { Site } from '@/types'
 import { renderTemplate } from '@/templates'
 
 const IMG_PREFIX = '/assets/images/'
+const UPLOAD_PREFIX = '/assets/uploads/'
 
 const KNOWN_IMG_FILES: string[] = [
   'app-icon-01-clapper.png',
@@ -41,7 +42,10 @@ function collectSiteImages(site: Site): string[] {
     c.dramaPosters?.forEach(p => set.add(p))
     c.dramaScreenshots?.forEach(p => set.add(p))
   }
-  return [...set].filter(p => typeof p === 'string' && (p.startsWith(IMG_PREFIX) || p.startsWith('assets/images/')))
+  return [...set].filter(p => typeof p === 'string' && (
+    p.startsWith(IMG_PREFIX) || p.startsWith('assets/images/') ||
+    p.startsWith(UPLOAD_PREFIX) || p.startsWith('assets/uploads/')
+  ))
 }
 
 function pathToRelative(path: string): string {

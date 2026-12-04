@@ -118,7 +118,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Loading, Menu, Plus, View, Link, Edit, Brush, Download, Delete, CopyDocument } from '@element-plus/icons-vue'
 import type { Site } from '@/types'
-import { getAllSites, deleteSite } from '@/stores/siteStore'
+import { getAllSites, deleteSite, getSite } from '@/stores/siteStore'
 import { TEMPLATES, getTemplate, renderTemplate } from '@/templates'
 import { packSiteToZip } from '@/utils/zipPacker'
 
@@ -169,7 +169,8 @@ function changeTemplate(site: Site) {
 
 async function exportZip(site: Site) {
   try {
-    await packSiteToZip(site)
+    const full = await getSite(site.id)
+    await packSiteToZip(full || site)
     ElMessage.success(`已导出「${site.siteName}」站点压缩包`)
   } catch (e) {
     console.error(e)
@@ -207,7 +208,8 @@ async function copyDeleteAccountUrl(site: Site) {
 }
 
 async function copyAdsTxtUrl(site: Site) {
-  if (!site.adsTxtContent || !site.adsTxtContent.trim()) {
+  const full = await getSite(site.id)
+  if (!full?.adsTxtContent || !full.adsTxtContent.trim()) {
     ElMessage.warning('该站点尚未上传 app-ads.txt')
     return
   }

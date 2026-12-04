@@ -151,6 +151,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { ArrowLeft, Loading, UploadFilled } from '@element-plus/icons-vue'
 import type { Site } from '@/types'
 import { getSite, updateSite } from '@/stores/siteStore'
+import { compressImageFile } from '@/utils/image'
 
 const route = useRoute()
 const router = useRouter()
@@ -217,15 +218,16 @@ const adsLineCount = computed(() => {
   return form.adsTxtContent.split(/\r?\n/).length
 })
 
-function handleIconUpload(e: Event) {
+async function handleIconUpload(e: Event) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
-  const reader = new FileReader()
-  reader.onload = ev => {
-    form.appIcon = ev.target?.result as string
+  try {
+    form.appIcon = await compressImageFile(file)
+  } catch {
+    ElMessage.error('图标处理失败，请更换图片重试')
   }
-  reader.readAsDataURL(file)
+  input.value = ''
 }
 
 function triggerIconInput() {

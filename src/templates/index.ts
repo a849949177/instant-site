@@ -11,6 +11,7 @@ import { tpl09DarkMystery } from './template-09-dark-mystery'
 import { tpl10Warm } from './template-10-warm'
 import { tpl11Business } from './template-11-business'
 import { tpl12Fluid } from './template-12-fluid'
+import { tpl13Fitness } from './template-13-fitness'
 
 export const TEMPLATES: Template[] = [
   tpl01Minimal,
@@ -24,7 +25,8 @@ export const TEMPLATES: Template[] = [
   tpl09DarkMystery,
   tpl10Warm,
   tpl11Business,
-  tpl12Fluid
+  tpl12Fluid,
+  tpl13Fitness
 ]
 
 export function getTemplate(id: string): Template | undefined {
